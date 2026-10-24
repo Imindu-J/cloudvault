@@ -4,6 +4,9 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+# storage
+/cloudvault-storage/
+
 ### STS ###
 .apt_generated
 .classpath

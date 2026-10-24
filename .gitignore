@@ -28,5 +28,5 @@
 .DS_Store
 
 # Local uploaded files
-storage/
+/cloudvault-storage/
 uploads/
