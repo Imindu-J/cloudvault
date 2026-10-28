@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.nio.file.NoSuchFileException;
 import java.time.Instant;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -16,12 +15,12 @@ import org.springframework.web.multipart.MultipartFile;
 public class FileService {
 
     private final StorageService storageService;
+    private final FileRepository fileRepository;
 
-    private final ConcurrentHashMap<UUID, FileMetadata> files =
-            new ConcurrentHashMap<>();
 
-    public FileService(StorageService storageService) {
+    public FileService(StorageService storageService, FileRepository fileRepository) {
         this.storageService = storageService;
+        this.fileRepository = fileRepository;
     }
 
     public FileMetadata upload(MultipartFile file) throws IOException {
@@ -47,37 +46,60 @@ public class FileService {
         UUID id = UUID.randomUUID();
         String storageKey = UUID.randomUUID().toString();
 
+        // Store actual file bytes
         try (var stream = file.getInputStream()) {
             storageService.store(storageKey, stream);
         }
 
-        FileMetadata metadata = new FileMetadata(
-                id,
-                originalName,
-                file.getContentType(),
-                file.getSize(),
-                storageKey,
-                Instant.now()
+        // Create persistent meta data
+        FileEntity entity = new FileEntity(
+            id,
+            originalName,
+            file.getContentType(),
+            file.getSize(),
+            storageKey,
+            Instant.now()
         );
 
-        files.put(id, metadata);
-        return metadata;
+        // Save meta data to postgres
+        try {
+            FileEntity saved = fileRepository.saveAndFlush(entity);
+            return toMetadata(saved);
+        } catch (RuntimeException ex) {
+            try {
+                storageService.delete(storageKey);
+            } catch (IOException cleanupError) {
+            ex.addSuppressed(cleanupError);
+            } 
+            throw ex;
+        }
     }
 
     public FileMetadata getMetadata(UUID id)
             throws NoSuchFileException {
 
-        FileMetadata metadata = files.get(id);
+        FileEntity entity = fileRepository.findById(id)
+                .orElseThrow(
+                    () -> new NoSuchFileException(id.toString())
+                );
 
-        if (metadata == null) {
-            throw new NoSuchFileException(id.toString());
-        }
-
-        return metadata;
+        return toMetadata(entity);
     }
 
     public Resource download(UUID id) throws IOException {
         FileMetadata metadata = getMetadata(id);
         return storageService.load(metadata.storageKey());
     }
+
+    private FileMetadata toMetadata(FileEntity entity) {
+        return new FileMetadata(
+                entity.getId(),
+                entity.getOriginalName(),
+                entity.getContentType(),
+                entity.getSizeBytes(),
+                entity.getStorageKey(),
+                entity.getUploadedAt()
+        );
+    }
+
 }
