@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.cloudvault.backend.folder.MoveRequest;
+
 @RestController
 @RequestMapping("/api/files")
 public class FileController {
@@ -26,11 +28,12 @@ public class FileController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<FileMetadata> upload(
-            @RequestParam("file") MultipartFile file
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(required = false) UUID folderId
     ) throws IOException {
 
         // [TO DO: change folder parameter]
-        FileMetadata metadata = fileService.upload(file, null);
+        FileMetadata metadata = fileService.upload(file, folderId);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -77,5 +80,13 @@ public class FileController {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "File not found", ex);
         }
+    }
+    
+    @PatchMapping("/{id}/move")
+    public FileMetadata move(
+            @PathVariable UUID id,
+            @RequestBody MoveRequest request
+        ) throws IOException {
+            return fileService.moveFile(id, request.parentId());
     }
 }
