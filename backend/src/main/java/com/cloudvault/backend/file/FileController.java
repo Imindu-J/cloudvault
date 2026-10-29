@@ -29,7 +29,8 @@ public class FileController {
             @RequestParam("file") MultipartFile file
     ) throws IOException {
 
-        FileMetadata metadata = fileService.upload(file);
+        // [TO DO: change folder parameter]
+        FileMetadata metadata = fileService.upload(file, null);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

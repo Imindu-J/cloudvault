@@ -1,5 +1,6 @@
 package com.cloudvault.backend.file;
 
+import com.cloudvault.backend.folder.FolderRepository;
 import com.cloudvault.backend.storage.StorageService;
 
 import java.io.IOException;
@@ -11,19 +12,30 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.List;
+
 @Service
 public class FileService {
 
     private final StorageService storageService;
     private final FileRepository fileRepository;
+    private final FolderRepository folderRepository;
 
 
-    public FileService(StorageService storageService, FileRepository fileRepository) {
+    public FileService(StorageService storageService, FileRepository fileRepository, FolderRepository folderRepository) {
         this.storageService = storageService;
         this.fileRepository = fileRepository;
+        this.folderRepository = folderRepository;
     }
 
-    public FileMetadata upload(MultipartFile file) throws IOException {
+    public FileMetadata upload(MultipartFile file, UUID folderId) throws IOException {
+
+        if (folderId != null && !folderRepository.existsById(folderId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Folder not found");
+        }
 
         if (file.isEmpty()) {
             throw new IllegalArgumentException("File cannot be empty");
@@ -54,6 +66,7 @@ public class FileService {
         // Create persistent meta data
         FileEntity entity = new FileEntity(
             id,
+            folderId,
             originalName,
             file.getContentType(),
             file.getSize(),
@@ -100,6 +113,40 @@ public class FileService {
                 entity.getStorageKey(),
                 entity.getUploadedAt()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<FileMetadata> listFiles(UUID folderId) {
+        if (folderId != null
+                && !folderRepository.existsById(folderId)) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Folder not found");
+        }
+
+        return fileRepository.findByFolderId(folderId)
+                .stream()
+                .map(this::toMetadata)
+                .toList();
+    }
+
+    @Transactional
+    public FileMetadata moveFile(UUID fileId, UUID folderId)
+            throws IOException {
+
+        if (folderId != null
+                && !folderRepository.existsById(folderId)) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Destination folder not found");
+        }
+
+        FileEntity file = fileRepository.findById(fileId)
+                .orElseThrow(() ->
+                    new java.nio.file.NoSuchFileException(
+                        fileId.toString()));
+
+        file.setFolderId(folderId);
+
+        return toMetadata(file);
     }
 
 }

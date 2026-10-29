@@ -27,18 +27,23 @@ public class FileEntity {
     @Column(name = "uploaded_at", nullable = false)
     private Instant uploadedAt;
 
+    @Column(name = "folder_id")
+    private UUID folderId;
+
     protected FileEntity(){
         // required by JPA
     }
 
     public FileEntity(
         UUID id,
+        UUID folderId,
         String originalName,
         String contentType,
         long sizeBytes,
         String storageKey,
         Instant uploadedAt) {
             this.id = id;
+            this.folderId = folderId;
             this.originalName = originalName;
             this.contentType = contentType;
             this.sizeBytes = sizeBytes;
@@ -69,5 +74,12 @@ public class FileEntity {
     public Instant getUploadedAt() {
         return uploadedAt;
     }
-    
+
+    public UUID getFolderId() {
+        return folderId;
+    }    
+
+    public void setFolderId(UUID folderId) {
+        this.folderId = folderId;
+    }
 }
