@@ -2,6 +2,7 @@ package com.cloudvault.backend.file;
 
 import com.cloudvault.backend.folder.FolderRepository;
 import com.cloudvault.backend.storage.StorageService;
+import com.cloudvault.backend.user.CurrentUserService;
 
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
@@ -23,17 +24,20 @@ public class FileService {
     private final StorageService storageService;
     private final FileRepository fileRepository;
     private final FolderRepository folderRepository;
+    private final CurrentUserService currentUser;
 
 
-    public FileService(StorageService storageService, FileRepository fileRepository, FolderRepository folderRepository) {
+    public FileService(StorageService storageService, FileRepository fileRepository, FolderRepository folderRepository, CurrentUserService currentUser) {
         this.storageService = storageService;
         this.fileRepository = fileRepository;
         this.folderRepository = folderRepository;
+        this.currentUser = currentUser;
     }
 
     public FileMetadata upload(MultipartFile file, UUID folderId) throws IOException {
 
-        if (folderId != null && !folderRepository.existsById(folderId)) {
+        UUID ownerId = currentUser.id();
+        if (folderId != null && !folderRepository.existsByIdAndOwnerId(folderId, ownerId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Folder not found");
         }
 
@@ -66,6 +70,7 @@ public class FileService {
         // Create persistent meta data
         FileEntity entity = new FileEntity(
             id,
+            ownerId,
             folderId,
             originalName,
             file.getContentType(),
@@ -91,7 +96,7 @@ public class FileService {
     public FileMetadata getMetadata(UUID id)
             throws NoSuchFileException {
 
-        FileEntity entity = fileRepository.findById(id)
+        FileEntity entity = fileRepository.findByIdAndOwnerId(id, currentUser.id())
                 .orElseThrow(
                     () -> new NoSuchFileException(id.toString())
                 );
@@ -118,12 +123,12 @@ public class FileService {
     @Transactional(readOnly = true)
     public List<FileMetadata> listFiles(UUID folderId) {
         if (folderId != null
-                && !folderRepository.existsById(folderId)) {
+                && !folderRepository.existsByIdAndOwnerId(folderId, currentUser.id())) {
             throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Folder not found");
         }
 
-        return fileRepository.findByFolderId(folderId)
+        return fileRepository.findByFolderIdAndOwnerId(folderId, currentUser.id())
                 .stream()
                 .map(this::toMetadata)
                 .toList();
@@ -134,12 +139,12 @@ public class FileService {
             throws IOException {
 
         if (folderId != null
-                && !folderRepository.existsById(folderId)) {
+                && !folderRepository.existsByIdAndOwnerId(folderId, currentUser.id())) {
             throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Destination folder not found");
         }
 
-        FileEntity file = fileRepository.findById(fileId)
+        FileEntity file = fileRepository.findByIdAndOwnerId(fileId, currentUser.id())
                 .orElseThrow(() ->
                     new java.nio.file.NoSuchFileException(
                         fileId.toString()));
@@ -147,6 +152,15 @@ public class FileService {
         file.setFolderId(folderId);
 
         return toMetadata(file);
+    }
+
+    @Transactional 
+    public void delete(UUID fileId) throws IOException{
+
+        FileEntity file = fileRepository.findByIdAndOwnerId(fileId, currentUser.id())
+                    .orElseThrow(() -> new java.nio.file.NoSuchFileException(fileId.toString()));
+
+        fileRepository.delete(file);
     }
 
 }

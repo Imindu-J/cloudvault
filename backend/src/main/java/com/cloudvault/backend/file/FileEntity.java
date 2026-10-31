@@ -12,6 +12,9 @@ public class FileEntity {
     @Id
     private UUID id;
 
+    @Column(name = "owner_id", nullable = false)
+    private UUID ownerId;
+
     @Column(name="original_name", nullable = false, length = 255)
     private String originalName;
 
@@ -36,6 +39,7 @@ public class FileEntity {
 
     public FileEntity(
         UUID id,
+        UUID ownerId,
         UUID folderId,
         String originalName,
         String contentType,
@@ -43,6 +47,7 @@ public class FileEntity {
         String storageKey,
         Instant uploadedAt) {
             this.id = id;
+            this.ownerId = ownerId;
             this.folderId = folderId;
             this.originalName = originalName;
             this.contentType = contentType;
@@ -53,6 +58,10 @@ public class FileEntity {
 
     public UUID getId() {
         return id;
+    }
+
+    public UUID getOwnerId() {
+        return ownerId;
     }
 
     public String getOriginalName() {

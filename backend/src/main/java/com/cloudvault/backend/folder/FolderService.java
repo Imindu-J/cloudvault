@@ -9,20 +9,23 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.cloudvault.backend.file.FileRepository;
+import com.cloudvault.backend.user.CurrentUserService;
 
 @Service
 public class FolderService {
 
     private final FolderRepository repository;
     private final FileRepository fileRepository;
+    private final CurrentUserService currentUser;
 
-    public FolderService(FolderRepository repository, FileRepository fileRepository) {
+    public FolderService(FolderRepository repository, FileRepository fileRepository, CurrentUserService currentUser) {
         this.repository = repository;
         this.fileRepository = fileRepository;
+        this.currentUser = currentUser;
     }
 
     private FolderEntity requireFolder(UUID id) {
-        return repository.findById(id)
+        return repository.findByIdAndOwnerId(id, currentUser.id())
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Folder not found"));
     }
@@ -48,7 +51,7 @@ public class FolderService {
         }
 
         return repository.save(
-            new FolderEntity(name, parentId)
+            new FolderEntity(name, parentId, currentUser.id())
         );
     }
 
@@ -58,7 +61,7 @@ public class FolderService {
             requireFolder(parentId);
         }
 
-        return repository.findByParentId(parentId);
+        return repository.findByParentIdAndOwnerId(parentId, currentUser.id());
     }
 
     @Transactional
@@ -104,7 +107,7 @@ public class FolderService {
     public void delete(UUID id) {
         FolderEntity folder = requireFolder(id);
 
-        if (repository.existsByParentId(id) || fileRepository.existsByFolderId(id)) {
+        if (repository.existsByParentIdAndOwnerId(id, currentUser.id()) || fileRepository.existsByFolderIdAndOwnerId(id, currentUser.id())) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Folder contains subfolders");

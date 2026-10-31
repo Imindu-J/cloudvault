@@ -11,6 +11,9 @@ public class FolderEntity {
     @Id
     private UUID id;
 
+    @Column(name = "owner_id", nullable = false)
+    private UUID ownerId;
+
     @Column(nullable = false, length = 255)
     private String name;
 
@@ -25,8 +28,9 @@ public class FolderEntity {
 
     protected FolderEntity() {}
 
-    public FolderEntity(String name, UUID parentId) {
+    public FolderEntity(String name, UUID parentId, UUID ownerId) {
         this.id = UUID.randomUUID();
+        this.ownerId = ownerId;
         this.name = name;
         this.parentId = parentId;
         this.createdAt = Instant.now();
@@ -34,6 +38,7 @@ public class FolderEntity {
     }
 
     public UUID getId() { return id; }
+    public UUID getOwnerId() { return ownerId; }
     public String getName() { return name; }
     public UUID getParentId() { return parentId; }
     public Instant getCreatedAt() { return createdAt; }

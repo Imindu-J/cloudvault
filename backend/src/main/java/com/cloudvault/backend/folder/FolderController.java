@@ -67,7 +67,7 @@ public class FolderController {
         return folderService.move(id, request.parentId());
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id}/delete")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id) {
         folderService.delete(id);
