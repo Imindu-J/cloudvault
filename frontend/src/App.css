@@ -6,8 +6,8 @@
 body {
   margin: 0;
   font-family: Inter, system-ui, sans-serif;
-  color: #1f2937;
-  background: #f8fafc;
+  color: #e2e8f0;
+  background: #0f172a;
 }
 
 button, input {
@@ -24,28 +24,55 @@ button:disabled {
 }
 
 .drive-app {
-  min-height: 100vh;
+  min-height: 100svh;
+  color: #e2e8f0;
+  background: radial-gradient(ellipse at top, #1e3a5f, #0f172a 70%);
+  color-scheme: dark;
+  text-align: left;
+}
+
+.drive-app h1,
+.drive-app h2 {
+  color: #f8fafc;
+}
+
+.drive-app button:focus-visible,
+.drive-app a:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+.drive-app button:not(:disabled):hover,
+.drive-app a:hover {
+  background-color: #334155;
 }
 
 .drive-header {
-  height: 72px;
+  min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 30px;
-  background: white;
-  border-bottom: 1px solid #e2e8f0;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
 }
 
 .drive-header h1 {
   font-size: 23px;
-  color: #0f766e;
+  color: #60a5fa;
+  margin: 0;
+  line-height: 1.2;
 }
 
 .account {
   display: flex;
   align-items: center;
   gap: 20px;
+  min-width: 0;
+}
+
+.account span {
+  overflow-wrap: anywhere;
 }
 
 .account button,
@@ -53,11 +80,11 @@ button:disabled {
 .file-actions button,
 .file-actions a {
   padding: 8px 12px;
-  background: white;
-  border: 1px solid #cbd5e1;
+  background: #1e293b;
+  border: 1px solid #64748b;
   border-radius: 7px;
   text-decoration: none;
-  color: #334155;
+  color: #e2e8f0;
   font-size: 13px;
 }
 
@@ -73,8 +100,8 @@ button:disabled {
   align-items: stretch;
   gap: 12px;
   padding: 24px 18px;
-  background: #f1f5f9;
-  border-right: 1px solid #e2e8f0;
+  background: #162236;
+  border-right: 1px solid #334155;
 }
 
 .drive-sidebar h2 {
@@ -85,9 +112,9 @@ button:disabled {
 .drive-sidebar button {
   padding: 12px;
   text-align: left;
-  border: 1px solid #d1d5db;
+  border: 1px solid #475569;
   border-radius: 9px;
-  background: white;
+  background: #1e293b;
 }
 
 .drive-main {
@@ -105,7 +132,7 @@ button:disabled {
 .breadcrumbs button {
   border: 0;
   background: transparent;
-  color: #0f766e;
+  color: #60a5fa;
   padding: 5px;
 }
 
@@ -118,11 +145,14 @@ button:disabled {
   justify-content: space-between;
   align-items: center;
   margin: 20px 0;
+  gap: 16px;
 }
 
 .drive-toolbar h2 {
   font-size: 24px;
   margin: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .file-list {
@@ -137,8 +167,8 @@ button:disabled {
   justify-content: space-between;
   gap: 12px;
   padding: 14px 18px;
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: #1e293b;
+  border: 1px solid #334155;
   border-radius: 10px;
 }
 
@@ -148,7 +178,7 @@ button:disabled {
   text-align: left;
   border: 0;
   background: transparent;
-  color: #1f2937;
+  color: #e2e8f0;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -162,7 +192,7 @@ button:disabled {
 }
 
 .file-details small {
-  color: #64748b;
+  color: #cbd5e1;
 }
 
 .file-actions {
@@ -174,14 +204,15 @@ button:disabled {
 
 .file-actions button:hover,
 .file-actions a:hover {
-  background: #f1f5f9;
+  background: #162236;
 }
 
 .upload-status {
   display: grid;
   gap: 8px;
   padding: 14px;
-  background: #ccfbf1;
+  background: #123744;
+  color: #ccfbf1;
   border-radius: 9px;
   margin-bottom: 20px;
 }
@@ -189,20 +220,20 @@ button:disabled {
 .upload-status progress {
   width: 100%;
   height: 10px;
-  accent-color: #0f766e;
+  accent-color: #60a5fa;
 }
 
 .error {
   padding: 12px;
-  color: #991b1b;
-  background: #fee2e2;
+  color: #fecaca;
+  background: #450a0a;
   border-radius: 8px;
 }
 
 .empty-state {
   text-align: center;
   padding: 50px 20px;
-  color: #64748b;
+  color: #cbd5e1;
 }
 
 @media (max-width: 700px) {

@@ -21,6 +21,37 @@ export async function getCsrfToken(): Promise<CsrfToken> {
     return response.json();
 }
 
+export async function register(
+    email: string,
+    password: string
+): Promise<User> {
+    const csrf = await getCsrfToken();
+
+    const response = await fetch("/api/auth/register", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "Content-Type": "application/json",
+            [csrf.headerName]: csrf.token,
+        },
+        body: JSON.stringify({ email, password }),
+    });
+
+    if (!response.ok) {
+        if (response.status === 409) {
+            throw new Error("This email is already registered.");
+        }
+        if (response.status === 400) {
+            throw new Error(
+                "Enter a valid email and a password of 12–72 characters."
+            );
+        }
+        throw new Error("Could not create your account. Please try again.");
+    }
+
+    return response.json();
+}
+
 export async function login(
     email: string,
     password: string
