@@ -1,5 +1,6 @@
-import { useState, type FormEvent, type CSSProperties } from "react";
+import { useState, type FormEvent } from "react";
 import { login, register, type User } from "../api/auth";
+import VaultMark from "./VaultMark";
 
 type Props = {
     onLogin: (user: User) => void;
@@ -9,26 +10,16 @@ export default function LoginPage({ onLogin }: Props) {
     const [isSignUp, setIsSignUp] = useState(false);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [confirmPassword, setConfirmPassword] = useState("");
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
 
-    const inputStyle: CSSProperties = {
-        width: "100%", minWidth: 0, padding: "12px 14px",
-        background: "#0f172a", color: "#f8fafc",
-        border: "1px solid #64748b", borderRadius: "8px",
-        fontSize: "16px", colorScheme: "dark",
-    };
-    const buttonStyle: CSSProperties = {
-        padding: "12px 16px", border: "1px solid #3b82f6",
-        borderRadius: "8px", background: "#2563eb",
-        color: "#ffffff", fontWeight: 600,
-    };
-
     function toggleMode() {
         setIsSignUp((previous) => !previous);
         setPassword("");
+        setShowPassword(false);
         setConfirmPassword("");
         setError("");
         setMessage("");
@@ -51,6 +42,7 @@ export default function LoginPage({ onLogin }: Props) {
                 await register(email.trim(), password);
                 setIsSignUp(false);
                 setPassword("");
+                setShowPassword(false);
                 setConfirmPassword("");
                 setMessage("Account created. Sign in to continue.");
             } else {
@@ -67,40 +59,15 @@ export default function LoginPage({ onLogin }: Props) {
     }
 
     return (
-        <main
-            style={{
-                minHeight: "100svh",
-                width: "100vw",
-                marginInline: "calc(50% - 50vw)",
-                padding: "32px 16px",
-                background: "radial-gradient(ellipse at top, #1e3a5f, #0f172a 70%)",
-                color: "#e2e8f0",
-                textAlign: "left",
-                colorScheme: "dark",
-                display: "grid",
-                placeItems: "center",
-            }}
-        >
-            <form
-                onSubmit={handleSubmit}
-                style={{
-                    width: "min(400px, 100%)",
-                    minWidth: 0,
-                    padding: "clamp(20px, 5vw, 32px)",
-                    background: "#1e293b",
-                    border: "1px solid #334155",
-                    borderRadius: "16px",
-                    boxShadow: "0 24px 60px rgba(0, 0, 0, 0.3)",
-                    display: "grid",
-                    gap: "14px",
-                }}
-            >
-                <h1 style={{ margin: 0, color: "#60a5fa", fontSize: "32px", lineHeight: 1.2, letterSpacing: "-0.5px" }}>CloudVault</h1>
-                <h2 style={{ margin: "0 0 8px", color: "#f8fafc", fontSize: "22px" }}>{isSignUp ? "Create an account" : "Sign in"}</h2>
+        <main className="auth-page">
+            <section className="auth-card" aria-labelledby="auth-title">
+                <div className="auth-brand"><VaultMark /><span>CloudVault</span></div>
+                <form className="auth-form" onSubmit={handleSubmit}>
+                <h1 id="auth-title">{isSignUp ? "Create account" : "Sign in"}</h1>
 
                 <label htmlFor="email">Email</label>
                 <input
-                    style={inputStyle}
+                    className="auth-input"
                     id="email"
                     type="email"
                     required
@@ -113,9 +80,9 @@ export default function LoginPage({ onLogin }: Props) {
 
                 <label htmlFor="password">Password</label>
                 <input
-                    style={inputStyle}
+                    className="auth-input"
                     id="password"
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     required
                     minLength={isSignUp ? 12 : undefined}
                     maxLength={isSignUp ? 72 : undefined}
@@ -129,15 +96,15 @@ export default function LoginPage({ onLogin }: Props) {
 
                 {isSignUp && (
                     <>
-                        <small style={{ color: "#cbd5e1" }}>Use 12–72 characters.</small>
+                        <small className="field-hint">Use 12–72 characters.</small>
 
                         <label htmlFor="confirm-password">
                             Confirm password
                         </label>
                         <input
-                    style={inputStyle}
+                    className="auth-input"
                             id="confirm-password"
-                            type="password"
+                            type={showPassword ? "text" : "password"}
                             required
                             minLength={12}
                             maxLength={72}
@@ -151,10 +118,20 @@ export default function LoginPage({ onLogin }: Props) {
                     </>
                 )}
 
-                {error && <p role="alert" style={{ color: "#fecaca", background: "#450a0a", padding: "12px", borderRadius: "8px", overflowWrap: "anywhere" }}>{error}</p>}
-                {message && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", padding: "12px", borderRadius: "8px" }}>{message}</p>}
+                <label className="password-toggle">
+                    <input
+                        type="checkbox"
+                        checked={showPassword}
+                        disabled={loading}
+                        onChange={(event) => setShowPassword(event.target.checked)}
+                    />
+                    Show password
+                </label>
 
-                <button style={buttonStyle} type="submit" disabled={loading}>
+                {error && <p role="alert" className="error">{error}</p>}
+                {message && <p role="status" className="success">{message}</p>}
+
+                <button className="primary-button auth-submit" type="submit" disabled={loading}>
                     {loading
                         ? isSignUp
                             ? "Creating account..."
@@ -165,16 +142,17 @@ export default function LoginPage({ onLogin }: Props) {
                 </button>
 
                 <button
-                    style={{ ...buttonStyle, background: "transparent", borderColor: "#64748b", color: "#bfdbfe" }}
+                    className="auth-switch"
                     type="button"
                     disabled={loading}
                     onClick={toggleMode}
                 >
                     {isSignUp
-                        ? "Already have an account? Sign in"
+                        ? "Have an account? Sign in"
                         : "Need an account? Sign up"}
                 </button>
             </form>
+            </section>
         </main>
     );
 }
