@@ -3,12 +3,12 @@ export type User = {
     email: string;
 };
 
-type CsrfToken = {
+export type CsrfToken = {
     headerName: string;
     token: string;
 };
 
-async function getCsrfToken(): Promise<CsrfToken> {
+export async function getCsrfToken(): Promise<CsrfToken> {
     const response = await fetch("/api/auth/csrf", {
         credentials: "same-origin",
         cache: "no-store",
