@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: cloudvault
+      POSTGRES_USER: clouvault_app
+      POSTGRES_PASSWORD: ${CLOUDVAULT_DB_PASSWORD:?Set CLOUDVAULT_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    build: ./backend
+    image: cloudvault-backend:0.1.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DB_URL: jdbc:postgresql://db:5432/cloudvault
+      DB_USERNAME: cloudvault_app
+      DB_PASSWORD: ${CLOUDVAULT_DB_PASSWORD:?Set CLOUDVAULT_DB_PASSWORD in .env}
+      CLOUDVAULT_STORAGE_LOCATION: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+
+  frontend:
+    build: ./frontend
+    image: cloudvault-frontend:0.1.0
+    depends_on:
+      backend:
+        condition: service_started
+        restart: true
+    ports:
+      - "127.0.0.1:8088:80"
+
+volumes:
+  db-data:
+  uploads:

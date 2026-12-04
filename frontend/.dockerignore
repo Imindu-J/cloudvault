@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment files
+.env*
+!.env.example
+
+# Git
+.git/
+
+# Logs
+*.log
+
+# IDE configuration
+.vscode/
+.idea/
