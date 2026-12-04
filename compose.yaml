@@ -3,7 +3,7 @@ services:
     image: postgres:17
     environment:
       POSTGRES_DB: cloudvault
-      POSTGRES_USER: clouvault_app
+      POSTGRES_USER: cloudvault_app
       POSTGRES_PASSWORD: ${CLOUDVAULT_DB_PASSWORD:?Set CLOUDVAULT_DB_PASSWORD in .env}
     volumes:
       - db-data:/var/lib/postgresql/data
